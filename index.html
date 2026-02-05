@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RideEasy - Book Your Cab</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-messaging.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-car"></i> RideEasy
+                </a>
+                
+                <div class="user-menu">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <span id="userName">User</span>
+                    </div>
+                    <button id="walletBtn" class="btn btn-secondary">
+                        <i class="fas fa-wallet"></i> <span id="walletBalance">₹0</span>
+                    </button>
+                    <button id="logoutBtn" class="btn btn-danger">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="main-content">
+            <!-- Left Column: Booking Section -->
+            <div class="booking-section">
+                <h2>Book Your Ride</h2>
+                
+                <!-- Location Inputs -->
+                <div class="form-group">
+                    <label for="pickupLocation">
+                        <i class="fas fa-map-marker-alt"></i> Pickup Location
+                    </label>
+                    <input type="text" id="pickupLocation" placeholder="Enter pickup location" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dropLocation">
+                        <i class="fas fa-flag"></i> Drop Location
+                    </label>
+                    <input type="text" id="dropLocation" placeholder="Enter drop location" required>
+                </div>
+                
+                <!-- Cab Types -->
+                <h3>Choose Your Ride</h3>
+                <div class="cab-types">
+                    <div class="cab-type" data-type="auto" data-price="10">
+                        <i class="fas fa-rickshaw fa-2x"></i>
+                        <h4>Auto</h4>
+                        <p>₹10/km</p>
+                    </div>
+                    <div class="cab-type" data-type="mini" data-price="15">
+                        <i class="fas fa-car fa-2x"></i>
+                        <h4>Mini</h4>
+                        <p>₹15/km</p>
+                    </div>
+                    <div class="cab-type" data-type="sedan" data-price="20">
+                        <i class="fas fa-car-side fa-2x"></i>
+                        <h4>Sedan</h4>
+                        <p>₹20/km</p>
+                    </div>
+                    <div class="cab-type" data-type="suv" data-price="25">
+                        <i class="fas fa-truck fa-2x"></i>
+                        <h4>SUV</h4>
+                        <p>₹25/km</p>
+                    </div>
+                </div>
+                
+                <!-- Ride Details -->
+                <div id="rideDetails" style="display: none;">
+                    <div class="form-group">
+                        <label>Estimated Distance</label>
+                        <div id="estimatedDistance">-- km</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Estimated Fare</label>
+                        <div id="estimatedFare">₹ --</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="promoCode">Promo Code (Optional)</label>
+                        <input type="text" id="promoCode" placeholder="Enter promo code">
+                        <button id="applyPromoBtn" class="btn btn-secondary" style="margin-top: 10px; width: auto;">
+                            Apply
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="paymentMethod">
+                            <option value="cash">Cash</option>
+                            <option value="upi">UPI</option>
+                            <option value="wallet">Wallet</option>
+                        </select>
+                    </div>
+                    
+                    <button id="bookRideBtn" class="btn">
+                        <i class="fas fa-car"></i> Book Ride
+                    </button>
+                    
+                    <button id="scheduleRideBtn" class="btn btn-secondary" style="margin-top: 10px;">
+                        <i class="fas fa-clock"></i> Schedule Ride
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Right Column: Map & Active Ride -->
+            <div>
+                <!-- Map Container -->
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+                
+                <!-- Active Ride Status -->
+                <div class="ride-status" id="activeRideSection" style="display: none;">
+                    <h3>Current Ride</h3>
+                    <div class="status-indicator">
+                        <div class="status-dot active" id="statusRequested"></div>
+                        <span>Requested</span>
+                        <div class="status-dot" id="statusAccepted"></div>
+                        <span>Accepted</span>
+                        <div class="status-dot" id="statusStarted"></div>
+                        <span>Started</span>
+                        <div class="status-dot" id="statusCompleted"></div>
+                        <span>Completed</span>
+                    </div>
+                    
+                    <div id="rideInfo">
+                        <p><strong>Driver:</strong> <span id="driverName">--</span></p>
+                        <p><strong>Vehicle:</strong> <span id="vehicleDetails">--</span></p>
+                        <p><strong>ETA:</strong> <span id="eta">-- minutes</span></p>
+                        <p><strong>Fare:</strong> <span id="currentFare">₹ --</span></p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button id="cancelRideBtn" class="btn btn-danger">
+                            <i class="fas fa-times"></i> Cancel Ride
+                        </button>
+                        <button id="sosBtn" class="btn btn-warning">
+                            <i class="fas fa-exclamation-triangle"></i> SOS
+                        </button>
+                        <button id="shareRideBtn" class="btn btn-secondary">
+                            <i class="fas fa-share-alt"></i> Share Ride
+                        </button>
+                    </div>
+                    
+                    <!-- In-app Chat -->
+                    <div class="chat-box" id="chatBox" style="display: none;">
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <div class="chat-input">
+                            <input type="text" id="chatInput" placeholder="Type your message...">
+                            <button id="sendMessageBtn" class="btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ride History -->
+        <div class="rides-history">
+            <h2>Your Ride History</h2>
+            <div id="ridesList"></div>
+        </div>
+    </main>
+
+    <!-- SOS Button (Fixed) -->
+    <button id="sosButton" class="sos-button">
+        SOS
+    </button>
+
+    <!-- Schedule Ride Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Schedule Your Ride</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="scheduleDate">Date</label>
+                <input type="date" id="scheduleDate" required>
+            </div>
+            <div class="form-group">
+                <label for="scheduleTime">Time</label>
+                <input type="time" id="scheduleTime" required>
+            </div>
+            <button id="confirmScheduleBtn" class="btn">Schedule Ride</button>
+        </div>
+    </div>
+
+    <!-- Notifications Container -->
+    <div id="notificationsContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/user-booking.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/notification.js"></script>
+    <script src="js/utils.js"></script>
+    
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places&callback=initMap" async defer></script>
+</body>
+</html>

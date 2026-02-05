@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RideEasy - Admin Panel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="admin.html" class="logo">
+                    <i class="fas fa-shield-alt"></i> RideEasy Admin
+                </a>
+                
+                <div class="user-menu">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <span id="userName">Admin</span>
+                    </div>
+                    <button id="logoutBtn" class="btn btn-danger">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Stats Overview -->
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="stat-value" id="totalUsers">0</div>
+                <p>Registered users</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Drivers</h3>
+                <div class="stat-value" id="totalDrivers">0</div>
+                <p>Active drivers</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Rides</h3>
+                <div class="stat-value" id="totalRides">0</div>
+                <p>Completed rides</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Revenue</h3>
+                <div class="stat-value" id="totalRevenue">₹0</div>
+                <p>Platform earnings</p>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Left Column: User Management -->
+            <div class="booking-section">
+                <h2>User Management</h2>
+                <div class="search-box">
+                    <input type="text" id="userSearch" placeholder="Search users..." style="width: 100%; padding: 10px;">
+                </div>
+                <div id="usersList" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+            </div>
+            
+            <!-- Right Column: Ride Management -->
+            <div class="booking-section">
+                <h2>Active Rides</h2>
+                <div id="activeRidesList"></div>
+                
+                <h2 style="margin-top: 30px;">SOS Alerts</h2>
+                <div id="sosAlertsList"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Promo Codes & Settings -->
+        <div class="main-content" style="margin-top: 30px;">
+            <!-- Promo Codes -->
+            <div class="booking-section">
+                <h2>Promo Codes</h2>
+                <button id="addPromoBtn" class="btn" style="margin-bottom: 20px;">
+                    <i class="fas fa-plus"></i> Add Promo Code
+                </button>
+                <div id="promoCodesList"></div>
+            </div>
+            
+            <!-- Platform Settings -->
+            <div class="booking-section">
+                <h2>Platform Settings</h2>
+                <div class="form-group">
+                    <label for="baseFare">Base Fare (₹)</label>
+                    <input type="number" id="baseFare" value="50" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="perKmRate">Rate per Km (₹)</label>
+                    <input type="number" id="perKmRate" value="15" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="perMinRate">Rate per Minute (₹)</label>
+                    <input type="number" id="perMinRate" value="2" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="platformCommission">Platform Commission (%)</label>
+                    <input type="number" id="platformCommission" value="20" min="0" max="100">
+                </div>
+                <button id="saveSettingsBtn" class="btn">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+        
+        <!-- Ride Analytics -->
+        <div class="booking-section" style="margin-top: 30px;">
+            <h2>Ride Analytics</h2>
+            <div class="form-group">
+                <label for="analyticsPeriod">Select Period</label>
+                <select id="analyticsPeriod">
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="year">This Year</option>
+                </select>
+            </div>
+            <div id="analyticsChart" style="height: 300px; background: #f8f9fa; border-radius: 8px; padding: 20px;">
+                <!-- Chart will be rendered here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Promo Code Modal -->
+    <div id="promoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Promo Code</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="promoCode">Promo Code</label>
+                <input type="text" id="newPromoCode" required>
+            </div>
+            <div class="form-group">
+                <label for="promoDiscount">Discount (%)</label>
+                <input type="number" id="promoDiscount" min="1" max="100" required>
+            </div>
+            <div class="form-group">
+                <label for="promoMaxDiscount">Maximum Discount (₹)</label>
+                <input type="number" id="promoMaxDiscount" min="0">
+            </div>
+            <div class="form-group">
+                <label for="promoMinAmount">Minimum Ride Amount (₹)</label>
+                <input type="number" id="promoMinAmount" min="0">
+            </div>
+            <div class="form-group">
+                <label for="promoExpiry">Expiry Date</label>
+                <input type="date" id="promoExpiry" required>
+            </div>
+            <div class="form-group">
+                <label for="promoUsageLimit">Usage Limit (per user)</label>
+                <input type="number" id="promoUsageLimit" min="1" value="1">
+            </div>
+            <button id="savePromoBtn" class="btn">Save Promo Code</button>
+        </div>
+    </div>
+
+    <!-- Notifications Container -->
+    <div id="notificationsContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/utils.js"></script>
+</body>
+</html>

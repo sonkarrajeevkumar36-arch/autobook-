@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RideEasy - Driver</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="driver.html" class="logo">
+                    <i class="fas fa-car"></i> RideEasy Driver
+                </a>
+                
+                <div class="user-menu">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">D</div>
+                        <span id="userName">Driver</span>
+                        <span class="rating">
+                            <i class="fas fa-star"></i> <span id="driverRating">0.0</span>
+                        </span>
+                    </div>
+                    <div class="earnings">
+                        <i class="fas fa-rupee-sign"></i> <span id="totalEarnings">0</span>
+                    </div>
+                    <button id="logoutBtn" class="btn btn-danger">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Driver Status Toggle -->
+        <div class="driver-status">
+            <h2>Driver Dashboard</h2>
+            <div class="status-toggle">
+                <span>Go Online:</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="onlineToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span id="statusText">Offline</span>
+            </div>
+            
+            <div id="vehicleInfo" style="margin-top: 15px;">
+                <p><strong>Vehicle:</strong> <span id="vehicleType">--</span> • <span id="vehicleNumber">--</span></p>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Left Column: Current Ride -->
+            <div>
+                <div class="booking-section" id="currentRideSection" style="display: none;">
+                    <h3>Current Ride</h3>
+                    <div id="currentRideInfo">
+                        <p><strong>Pickup:</strong> <span id="ridePickup">--</span></p>
+                        <p><strong>Drop:</strong> <span id="rideDrop">--</span></p>
+                        <p><strong>Distance:</strong> <span id="rideDistance">-- km</span></p>
+                        <p><strong>Fare:</strong> <span id="rideFare">₹ --</span></p>
+                        <p><strong>Passenger:</strong> <span id="passengerName">--</span></p>
+                        <p><strong>Phone:</strong> <span id="passengerPhone">--</span></p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button id="startRideBtn" class="btn">
+                            <i class="fas fa-play"></i> Start Ride
+                        </button>
+                        <button id="completeRideBtn" class="btn btn-secondary" style="display: none;">
+                            <i class="fas fa-flag-checkered"></i> Complete Ride
+                        </button>
+                        <button id="cancelRideBtn" class="btn btn-danger">
+                            <i class="fas fa-times"></i> Cancel Ride
+                        </button>
+                    </div>
+                    
+                    <!-- Driver Chat -->
+                    <div class="chat-box" style="margin-top: 20px;">
+                        <div class="chat-messages" id="driverChatMessages"></div>
+                        <div class="chat-input">
+                            <input type="text" id="driverChatInput" placeholder="Type your message...">
+                            <button id="driverSendMessageBtn" class="btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ride History -->
+                <div class="rides-history">
+                    <h3>Today's Rides</h3>
+                    <div id="driverRidesList"></div>
+                </div>
+            </div>
+            
+            <!-- Right Column: Ride Requests & Map -->
+            <div>
+                <!-- Map -->
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+                
+                <!-- Ride Requests -->
+                <div class="ride-requests" id="rideRequestsSection" style="display: none;">
+                    <h3>Nearby Ride Requests</h3>
+                    <div id="rideRequestsList"></div>
+                </div>
+                
+                <!-- Earnings Summary -->
+                <div class="booking-section" style="margin-top: 20px;">
+                    <h3>Earnings Summary</h3>
+                    <div class="form-group">
+                        <label>Today's Earnings</label>
+                        <div id="todayEarnings">₹ 0</div>
+                    </div>
+                    <div class="form-group">
+                        <label>This Week</label>
+                        <div id="weekEarnings">₹ 0</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Rides</label>
+                        <div id="totalRides">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notifications Container -->
+    <div id="notificationsContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/driver.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/notification.js"></script>
+    <script src="js/utils.js"></script>
+    
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places&callback=initMap" async defer></script>
+</body>
+</html>
